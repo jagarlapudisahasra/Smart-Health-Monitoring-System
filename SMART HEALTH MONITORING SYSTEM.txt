@@ -1,0 +1,116 @@
+// SMART HEALTH MONITORING SYSTEM
+// Demonstrates: OOP Concepts, Classes & Objects, Arrays, Inheritance, Multithreading
+
+class Person {
+    private String name;
+    private int age;
+
+    // Constructor
+    public Person(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    // Encapsulation (Getters)
+    public String getName() { return name; }
+    public int getAge() { return age; }
+
+    // Polymorphism: Method to be overridden
+    public void displayInfo() {
+        System.out.println("Name: " + name + ", Age: " + age);
+    }
+}
+
+// Inheritance: Patient extends Person
+class Patient extends Person {
+    private double temperature;
+    private int heartRate;
+
+    public Patient(String name, int age, double temperature, int heartRate) {
+        super(name, age);
+        this.temperature = temperature;
+        this.heartRate = heartRate;
+    }
+
+    public double getTemperature() { return temperature; }
+    public int getHeartRate() { return heartRate; }
+
+    // Method Overriding (Polymorphism)
+    @Override
+    public void displayInfo() {
+        super.displayInfo();
+        System.out.println("Temperature: " + temperature + "°C, Heart Rate: " + heartRate + " bpm");
+    }
+}
+
+// Abstraction: Hides how sensor data is generated
+class Sensor {
+    public double readTemperature() {
+        return 36.5 + Math.random() * 2; // Random value 36.5–38.5
+    }
+
+    public int readHeartRate() {
+        return 70 + (int)(Math.random() * 30); // Random 70–100
+    }
+}
+
+// Uses Array of Patients (Arrays + Objects)
+class HealthAnalyzer {
+    public void analyzePatients(Patient[] patients) {
+        System.out.println("\n--- Health Report ---");
+        for (Patient p : patients) {
+            p.displayInfo();
+            if (p.getTemperature() > 37.5 || p.getHeartRate() > 100)
+                System.out.println("Status: ⚠️ Needs Attention!");
+            else
+                System.out.println("Status: ✅ Normal");
+            System.out.println("------------------------");
+        }
+    }
+}
+
+// Multithreading demonstration
+class HealthCheckThread extends Thread {
+    private String patientName;
+    private Sensor sensor;
+
+    public HealthCheckThread(String patientName, Sensor sensor) {
+        this.patientName = patientName;
+        this.sensor = sensor;
+    }
+
+    public void run() {
+        System.out.println("\n[Thread] Checking health of: " + patientName);
+        double temp = sensor.readTemperature();
+        int heartRate = sensor.readHeartRate();
+        System.out.println(patientName + " -> Temp: " + temp + "°C, Heart Rate: " + heartRate + " bpm");
+    }
+}
+
+// Main Class
+public class SmartHealthMonitoringSystem {
+    public static void main(String[] args) {
+        System.out.println("=== SMART HEALTH MONITORING SYSTEM ===");
+
+        // Create Sensor object
+        Sensor sensor = new Sensor();
+
+        // Array of Patients (Arrays + OOP)
+        Patient[] patients = {
+            new Patient("Alice", 22, sensor.readTemperature(), sensor.readHeartRate()),
+            new Patient("Bob", 30, sensor.readTemperature(), sensor.readHeartRate()),
+            new Patient("Charlie", 25, sensor.readTemperature(), sensor.readHeartRate())
+        };
+
+        // Analyze patient health data
+        HealthAnalyzer analyzer = new HealthAnalyzer();
+        analyzer.analyzePatients(patients);
+
+        // Multithreading demonstration
+        System.out.println("\n--- Running Health Check Threads ---");
+        for (Patient p : patients) {
+            HealthCheckThread t = new HealthCheckThread(p.getName(), sensor);
+            t.start();
+        }
+    }
+}
